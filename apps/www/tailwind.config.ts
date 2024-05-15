@@ -1,11 +1,12 @@
 import type { Config } from "tailwindcss";
 
 const config = {
-  darkMode: ["class"],
   content: [
     "./app/**/*.{ts,tsx,mdx}",
     "./pages/**/*.{ts,tsx,mdx}",
     "./components/**/*.{ts,tsx,mdx}",
+    "../../packages/shadcn/components/**/*.{ts,tsx,mdx}",
+    "../../packages/shadcn/registry/**/*.{ts,tsx,mdx}",
     "./theme.config.tsx",
   ],
   prefix: "",
