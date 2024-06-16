@@ -1,0 +1,34 @@
+{
+  "name": "@assistant-ui/react-ai-sdk",
+  "version": "0.0.1",
+  "license": "MIT",
+  "type": "module",
+  "peerDependencies": {
+    "@ai-sdk/react": "^0.0.1",
+    "@assistant-ui/react": "^0.0.x",
+    "@types/react": "*",
+    "ai": "^3.1.x",
+    "react": "^18"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "tsup": "^8.1.0",
+    "zod": "^3.23.8",
+    "zustand": "^4.5.2"
+  },
+  "devDependencies": {
+    "@assistant-ui/tsconfig": "workspace:*",
+    "@types/node": "^20.14.2"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts --sourcemap",
+    "prepublish": "cp ../../README.md ./README.md"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
