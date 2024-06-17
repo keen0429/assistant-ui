@@ -5,16 +5,16 @@ import { useAssistantContext } from "../context/AssistantContext";
 
 export const useAssistantInstructions = (instruction: string) => {
   const { useModelConfig } = useAssistantContext();
-  const addContextProvider = useModelConfig(
+  const registerModelConfigProvider = useModelConfig(
     (s) => s.registerModelConfigProvider,
   );
   useEffect(
     () =>
-      addContextProvider(() => {
+      registerModelConfigProvider(() => {
         return {
           system: instruction,
         };
       }),
-    [addContextProvider, instruction],
+    [registerModelConfigProvider, instruction],
   );
 };
