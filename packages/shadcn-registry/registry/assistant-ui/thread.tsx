@@ -8,29 +8,26 @@ import {
 import type { FC } from "react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { SendHorizonalIcon } from "lucide-react";
 
 export const Thread: FC = () => {
   return (
-    <TooltipProvider>
-      <ThreadPrimitive.Root className="flex h-full flex-col items-center pb-3">
-        <ThreadPrimitive.Viewport className="flex w-full flex-grow flex-col items-center overflow-y-scroll scroll-smooth px-4 pt-12">
-          <ThreadPrimitive.Empty>
-            <ThreadEmpty />
-          </ThreadPrimitive.Empty>
+    <ThreadPrimitive.Root className="flex h-full flex-col items-center pb-3">
+      <ThreadPrimitive.Viewport className="flex w-full flex-grow flex-col items-center overflow-y-scroll scroll-smooth px-4 pt-12">
+        <ThreadPrimitive.Empty>
+          <ThreadEmpty />
+        </ThreadPrimitive.Empty>
 
-          <ThreadPrimitive.Messages
-            components={{
-              UserMessage,
-              AssistantMessage,
-            }}
-          />
-        </ThreadPrimitive.Viewport>
+        <ThreadPrimitive.Messages
+          components={{
+            UserMessage,
+            AssistantMessage,
+          }}
+        />
+      </ThreadPrimitive.Viewport>
 
-        <Composer />
-      </ThreadPrimitive.Root>
-    </TooltipProvider>
+      <Composer />
+    </ThreadPrimitive.Root>
   );
 };
 
