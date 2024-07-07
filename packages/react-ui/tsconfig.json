@@ -5,13 +5,6 @@
       "@assistant-ui/*": ["../../packages/*/src"]
     }
   },
-  "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    "../react-markdown/src/PreOverride.tsx",
-    "../react-markdown/src/CodeOverride.tsx",
-    "../react-markdown/src/syntax-highlighter.tsx"
-  ],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],
   "exclude": ["node_modules"]
 }
