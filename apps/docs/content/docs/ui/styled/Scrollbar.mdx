@@ -33,7 +33,7 @@ Add the following CSS to your `globals.css`:
 ## Integration
 
 - Decompose `Thread` into `MyThread` (see [Decomposition](/docs/ui/styled/Decomposition))
-- Wrap `Thread.Root` with `<ScrollAreaPrimitive.Root className="relative" asChild>`
+- Wrap `Thread.Root` with `<ScrollAreaPrimitive.Root asChild>`
 - Wrap `Thread.Viewport` with `<ScrollAreaPrimitive.Viewport asChild>`
 - Add shadcn's `<ScrollBar />` to `Thread.Root`
 
@@ -51,9 +51,9 @@ import { ScrollBar } from "@/components/ui/scroll-area";
 
 const MyThread: FC<ThreadConfig> = (config) => {
   return (
-    <ScrollAreaPrimitive.Root className="relative" asChild>
+    <ScrollAreaPrimitive.Root asChild> // [!code highlight]
       <Thread.Root config={config}>
-        <ScrollAreaPrimitive.Viewport asChild>
+        <ScrollAreaPrimitive.Viewport asChild> // [!code highlight]
           <Thread.Viewport>
             <ThreadWelcome />
             <Thread.Messages />
@@ -62,10 +62,10 @@ const MyThread: FC<ThreadConfig> = (config) => {
               <Composer />
             </Thread.ViewportFooter>
           </Thread.Viewport>
-        </ScrollAreaViewport>
-        <ScrollBar />
+        </ScrollAreaPrimitive.Viewport> // [!code highlight]
+        <ScrollBar /> // [!code highlight]
       </Thread.Root>
-    </ScrollAreaRoot>
+    </ScrollAreaPrimitive.Root> // [!code highlight]
   );
 };
 ```
