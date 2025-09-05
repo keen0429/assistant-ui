@@ -1,7 +1,8 @@
 "use client";
 
 import { PropsWithChildren, useEffect, useState, type FC } from "react";
-import { CircleXIcon, FileIcon, PaperclipIcon } from "lucide-react";
+import Image from "next/image";
+import { XIcon, PlusIcon, FileText } from "lucide-react";
 import {
   AttachmentPrimitive,
   ComposerPrimitive,
@@ -17,13 +18,12 @@ import {
 import {
   Dialog,
   DialogTitle,
+  DialogContent,
   DialogTrigger,
-  DialogOverlay,
-  DialogPortal,
 } from "@/components/ui/dialog";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
-import { DialogContent as DialogPrimitiveContent } from "@radix-ui/react-dialog";
+import { cn } from "@/lib/utils";
 
 const useFileSrc = (file: File | undefined) => {
   const [src, setSrc] = useState<string | undefined>(undefined);
@@ -65,21 +65,19 @@ type AttachmentPreviewProps = {
 
 const AttachmentPreview: FC<AttachmentPreviewProps> = ({ src }) => {
   const [isLoaded, setIsLoaded] = useState(false);
-
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <Image
       src={src}
-      style={{
-        width: "auto",
-        height: "auto",
-        maxWidth: "75dvh",
-        maxHeight: "75dvh",
-        display: isLoaded ? "block" : "none",
-        overflow: "clip",
-      }}
-      onLoad={() => setIsLoaded(true)}
-      alt="Preview"
+      alt="Image Preview"
+      width={1}
+      height={1}
+      className={
+        isLoaded
+          ? "aui-attachment-preview-image-loaded"
+          : "aui-attachment-preview-image-loading"
+      }
+      onLoadingComplete={() => setIsLoaded(true)}
+      priority={false}
     />
   );
 };
@@ -91,15 +89,18 @@ const AttachmentPreviewDialog: FC<PropsWithChildren> = ({ children }) => {
 
   return (
     <Dialog>
-      <DialogTrigger className="aui-attachment-preview-trigger" asChild>
+      <DialogTrigger
+        className="aui-attachment-preview-trigger"
+        asChild
+      >
         {children}
       </DialogTrigger>
-      <AttachmentDialogContent>
-        <DialogTitle className="aui-sr-only">
-          Image Attachment Preview
-        </DialogTitle>
-        <AttachmentPreview src={src} />
-      </AttachmentDialogContent>
+      <DialogContent className="aui-attachment-preview-dialog-content">
+        <DialogTitle className="aui-sr-only">Image Attachment Preview</DialogTitle>
+        <div className="aui-attachment-preview">
+          <AttachmentPreview src={src} />
+        </div>
+      </DialogContent>
     </Dialog>
   );
 };
@@ -107,18 +108,24 @@ const AttachmentPreviewDialog: FC<PropsWithChildren> = ({ children }) => {
 const AttachmentThumb: FC = () => {
   const isImage = useAttachment((a) => a.type === "image");
   const src = useAttachmentSrc();
+
   return (
-    <Avatar className="aui-attachment-thumb">
+    <Avatar className="aui-attachment-tile-avatar">
+      <AvatarImage
+        src={src}
+        alt="Attachment preview"
+        className="aui-attachment-tile-image"
+      />
       <AvatarFallback delayMs={isImage ? 200 : 0}>
-        <FileIcon />
+        <FileText className="aui-attachment-tile-fallback-icon" />
       </AvatarFallback>
-      <AvatarImage src={src} />
     </Avatar>
   );
 };
 
 const AttachmentUI: FC = () => {
-  const canRemove = useAttachment((a) => a.source !== "message");
+  const isComposer = useAttachment((a) => a.source !== "message");
+  const isImage = useAttachment((a) => a.type === "image");
   const typeLabel = useAttachment((a) => {
     const type = a.type;
     switch (type) {
@@ -133,23 +140,31 @@ const AttachmentUI: FC = () => {
         throw new Error(`Unknown attachment type: ${_exhaustiveCheck}`);
     }
   });
+
   return (
     <Tooltip>
-      <AttachmentPrimitive.Root className="aui-attachment-root">
+      <AttachmentPrimitive.Root
+        className={cn(
+          "aui-attachment-root",
+          isImage && "aui-attachment-root-composer",
+        )}
+      >
         <AttachmentPreviewDialog>
           <TooltipTrigger asChild>
-            <div className="aui-attachment-content">
+            <div
+              className={cn(
+                "aui-attachment-tile",
+                isComposer && "aui-attachment-tile-composer",
+              )}
+              role="button"
+              id="attachment-tile"
+              aria-label={`${typeLabel} attachment`}
+            >
               <AttachmentThumb />
-              <div className="aui-attachment-text">
-                <p className="aui-attachment-name">
-                  <AttachmentPrimitive.Name />
-                </p>
-                <p className="aui-attachment-type">{typeLabel}</p>
-              </div>
             </div>
           </TooltipTrigger>
         </AttachmentPreviewDialog>
-        {canRemove && <AttachmentRemove />}
+        {isComposer && <AttachmentRemove />}
       </AttachmentPrimitive.Root>
       <TooltipContent side="top">
         <AttachmentPrimitive.Name />
@@ -163,10 +178,10 @@ const AttachmentRemove: FC = () => {
     <AttachmentPrimitive.Remove asChild>
       <TooltipIconButton
         tooltip="Remove file"
-        className="aui-attachment-remove"
+        className="aui-attachment-tile-remove"
         side="top"
       >
-        <CircleXIcon />
+        <XIcon className="aui-attachment-remove-icon" />
       </TooltipIconButton>
     </AttachmentPrimitive.Remove>
   );
@@ -174,7 +189,7 @@ const AttachmentRemove: FC = () => {
 
 export const UserMessageAttachments: FC = () => {
   return (
-    <div className="aui-user-message-attachments">
+    <div className="aui-user-message-attachments-end">
       <MessagePrimitive.Attachments components={{ Attachment: AttachmentUI }} />
     </div>
   );
@@ -194,21 +209,15 @@ export const ComposerAddAttachment: FC = () => {
   return (
     <ComposerPrimitive.AddAttachment asChild>
       <TooltipIconButton
-        className="aui-composer-attach"
         tooltip="Add Attachment"
+        side="bottom"
         variant="ghost"
+        size="icon"
+        className="aui-composer-add-attachment"
+        aria-label="Add Attachment"
       >
-        <PaperclipIcon />
+        <PlusIcon className="aui-attachment-add-icon" />
       </TooltipIconButton>
     </ComposerPrimitive.AddAttachment>
   );
 };
-
-const AttachmentDialogContent: FC<PropsWithChildren> = ({ children }) => (
-  <DialogPortal>
-    <DialogOverlay />
-    <DialogPrimitiveContent className="aui-dialog-content">
-      {children}
-    </DialogPrimitiveContent>
-  </DialogPortal>
-);
